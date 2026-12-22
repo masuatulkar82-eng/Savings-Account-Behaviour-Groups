@@ -1,92 +1,85 @@
+
 import streamlit as st
 
+from model import train_model, analyze_account
+
 st.set_page_config(
-    page_title="Savings Account Analyzer",
+    page_title="Savings Account Behaviour Groups",
     page_icon="🏦",
-    layout="wide"
+    layout="centered"
 )
 
-st.title("🏦 Savings Account Behaviour Analyzer")
-st.write("Analyze customer account behaviour and identify unusual patterns.")
+st.title("🏦 Savings Account Behaviour Groups")
+st.write("Analyse customer account behaviour using Machine Learning.")
 
-st.divider()
+# Load trained model
+@st.cache_resource
+def load_model():
+    return train_model()
 
-# Dashboard
-st.subheader("📊 Project Overview")
+scaler, model, group_names, threshold = load_model()
 
-col1, col2, col3 = st.columns(3)
+st.subheader("Customer Account Details")
 
-col1.metric("Total Accounts", "500")
-col2.metric("Customer Groups", "3")
-col3.metric("Analysis Type", "Unsupervised")
-
-st.divider()
-
-# Customer Input
-st.subheader("👤 Customer Account Details")
-st.write("Enter the account usage details below.")
-
-c1, c2 = st.columns(2)
-
-with c1:
-    avg_balance = st.number_input(
-        "Average Balance (₹)",
-        min_value=1000,
-        max_value=500000,
-        value=10000
-    )
-
-    monthly_deposits = st.number_input(
-        "Monthly Deposits",
-        min_value=0,
-        max_value=30,
-        value=5
-    )
-
-    monthly_withdrawals = st.number_input(
-        "Monthly Withdrawals",
-        min_value=0,
-        max_value=40,
-        value=5
-    )
-
-with c2:
-    upi_transactions = st.number_input(
-        "UPI Transactions",
-        min_value=0,
-        max_value=100,
-        value=10
-    )
-
-    atm_visits = st.number_input(
-        "ATM Visits",
-        min_value=0,
-        max_value=15,
-        value=2
-    )
-
-st.divider()
-
-if st.button("🔍 Analyze Account", use_container_width=True):
-    st.info("Backend and Machine Learning model will be connected here.")
-
-st.divider()
-
-# Result Section
-st.subheader("📋 Analysis Result")
-
-col1, col2 = st.columns(2)
-
-with col1:
-    st.write("**Customer Group**")
-    st.info("Waiting for analysis...")
-
-with col2:
-    st.write("**Account Status**")
-    st.warning("Waiting for analysis...")
-
-st.caption(
-    "Note: This project uses simulated data. "
-    "Unusual means different from the identified groups, "
-    "not suspicious or fraudulent."
+avg_balance = st.number_input(
+    "Average Balance (₹)",
+    min_value=1000.0,
+    max_value=500000.0,
+    value=50000.0
 )
+
+monthly_deposits = st.number_input(
+    "Monthly Deposits",
+    min_value=0,
+    max_value=30,
+    value=5
+)
+
+monthly_withdrawals = st.number_input(
+    "Monthly Withdrawals",
+    min_value=0,
+    max_value=40,
+    value=10
+)
+
+upi_transactions = st.number_input(
+    "UPI Transactions",
+    min_value=0,
+    max_value=100,
+    value=30
+)
+
+atm_visits = st.number_input(
+    "ATM Visits",
+    min_value=0,
+    max_value=15,
+    value=3
+)
+
+if st.button("Analyse Account"):
+
+    values = [
+        avg_balance,
+        monthly_deposits,
+        monthly_withdrawals,
+        upi_transactions,
+        atm_visits
+    ]
+
+    group, status = analyze_account(
+        values,
+        scaler,
+        model,
+        group_names,
+        threshold
+    )
+
+    st.subheader("Analysis Result")
+
+    st.success(f"Customer Group: {group}")
+
+    if status == "Looks Usual":
+        st.success(f"Account Status: {status}")
+    else:
+        st.warning(f"Account Status: {status}")
+
