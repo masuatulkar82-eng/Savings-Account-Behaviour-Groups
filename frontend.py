@@ -1,7 +1,7 @@
 
 import streamlit as st
 
-from model import train_model, analyze_account
+from backend import train_model, analyze_account
 
 st.set_page_config(
     page_title="Savings Account Behaviour Groups",
