@@ -30,7 +30,6 @@ def train_model():
 
     df["cluster"] = model.fit_predict(X_scaled)
 
-    # Identify customer groups
     profiles = df.groupby("cluster")[FEATURES].mean()
 
     daily_cluster = profiles["upi_transactions"].idxmax()
