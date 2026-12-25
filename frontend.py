@@ -1,8 +1,8 @@
-
 import streamlit as st
 import matplotlib.pyplot as plt
 
 from backend import train_model, analyze_account, get_pca_data
+
 st.set_page_config(
     page_title="Savings Account Analyzer",
     page_icon="🏦",
@@ -15,6 +15,8 @@ def load_model():
 
 scaler, model, group_names, threshold = load_model()
 
+points, groups, unusual = get_pca_data(scaler, model, threshold)
+
 st.title("Savings Account Behaviour Analyzer")
 st.write(
     "Analyze customer account behaviour and identify unusual patterns."
@@ -22,32 +24,57 @@ st.write(
 
 st.divider()
 
-st.subheader(" Project Overview")
+st.subheader("Project Overview")
 
-col1, col2, col3 = st.columns(3)
+col1, col2, col3, col4 = st.columns(4)
 
 with col1:
-    st.metric("Total Accounts", "500")
+    st.metric("Total Accounts", len(groups))
 
 with col2:
-    st.metric("Customer Groups", "3")
+    st.metric("Customer Groups", 3)
 
 with col3:
+    st.metric("Unusual Accounts", int(unusual.sum()))
+
+with col4:
     st.metric("Analysis Type", "Unsupervised")
 
 st.divider()
 
 st.subheader("Customer Groups (PCA Plot)")
 
-points, groups = get_pca_data(scaler, model)
+fig, ax = plt.subplots(figsize=(8, 5))
 
-fig, ax = plt.subplots()
-ax.scatter(points[:, 0], points[:, 1], c=groups)
+for c in sorted(set(groups)):
+    mask = (groups == c) & (~unusual)
+    ax.scatter(
+        points[mask, 0],
+        points[mask, 1],
+        s=20,
+        alpha=0.6,
+        label=group_names[c]
+    )
+
+ax.scatter(
+    points[unusual, 0],
+    points[unusual, 1],
+    s=90,
+    facecolors="none",
+    edgecolors="red",
+    linewidths=1.8,
+    label="Unusual"
+)
+
 ax.set_xlabel("PC1")
 ax.set_ylabel("PC2")
+ax.legend()
 st.pyplot(fig)
 
-st.caption("PCA reduces the 5 features to 2 so the groups can be seen on one chart.")
+st.caption(
+    "PCA reduces the 5 features to 2 so the groups can be seen on one chart. "
+    "Red circles are accounts far from their group."
+)
 
 st.divider()
 
@@ -115,7 +142,7 @@ if st.button("🔍 Analyse Account", use_container_width=True):
 
     st.divider()
 
-    st.subheader("Analysis Result")
+    st.subheader("📋 Analysis Result")
 
     result1, result2 = st.columns(2)
 
