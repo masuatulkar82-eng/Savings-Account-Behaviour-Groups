@@ -1,7 +1,7 @@
 import streamlit as st
 import matplotlib.pyplot as plt
 
-from model_backend import train_model, analyze_account, get_pca_data
+from backend import train_model, analyze_account, get_pca_data
 
 st.set_page_config(
     page_title="Savings Account Analyzer",
@@ -39,42 +39,6 @@ with col3:
 
 with col4:
     st.metric("Analysis Type", "Unsupervised")
-
-st.divider()
-
-st.subheader("Customer Groups (PCA Plot)")
-
-fig, ax = plt.subplots(figsize=(8, 5))
-
-for c in sorted(set(groups)):
-    mask = (groups == c) & (~unusual)
-    ax.scatter(
-        points[mask, 0],
-        points[mask, 1],
-        s=20,
-        alpha=0.6,
-        label=group_names[c]
-    )
-
-ax.scatter(
-    points[unusual, 0],
-    points[unusual, 1],
-    s=90,
-    facecolors="none",
-    edgecolors="red",
-    linewidths=1.8,
-    label="Unusual"
-)
-
-ax.set_xlabel("PC1")
-ax.set_ylabel("PC2")
-ax.legend()
-st.pyplot(fig)
-
-st.caption(
-    "PCA reduces the 5 features to 2 so the groups can be seen on one chart. "
-    "Red circles are accounts far from their group."
-)
 
 st.divider()
 
@@ -160,6 +124,39 @@ if st.button("🔍 Analyse Account", use_container_width=True):
 
     st.divider()
 
+    st.subheader("Customer Groups (PCA Plot)")
+
+    fig, ax = plt.subplots(figsize=(8, 5))
+
+    for c in sorted(set(groups)):
+        mask = (groups == c) & (~unusual)
+        ax.scatter(
+            points[mask, 0],
+            points[mask, 1],
+            s=20,
+            alpha=0.6,
+            label=group_names[c]
+        )
+
+    ax.scatter(
+        points[unusual, 0],
+        points[unusual, 1],
+        s=90,
+        facecolors="none",
+        edgecolors="red",
+        linewidths=1.8,
+        label="Unusual"
+    )
+
+    ax.set_xlabel("PC1")
+    ax.set_ylabel("PC2")
+    ax.legend()
+    st.pyplot(fig)
+    st.caption(
+        "PCA reduces the 5 features to 2 so the groups can be seen on one chart. "
+        "Red circles are accounts far from their group."
+    )
+    st.divider()
     st.caption(
         "Note: This project uses simulated data. "
         "Unusual means different from identified groups, "
