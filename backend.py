@@ -81,3 +81,16 @@ def analyze_account(values, scaler, model, group_names, threshold):
         status = "Looks Usual"
 
     return group, status
+
+def get_pca_data(scaler, model):
+
+    df = pd.read_csv("project6b_customer_groups.csv")
+
+    X_scaled = scaler.transform(df[FEATURES])
+
+    pca = PCA(n_components=2)
+    points = pca.fit_transform(X_scaled)
+
+    groups = model.predict(X_scaled)
+
+    return points, groups
