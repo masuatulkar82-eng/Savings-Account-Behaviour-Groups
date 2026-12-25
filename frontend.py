@@ -1,8 +1,8 @@
 
 import streamlit as st
+import matplotlib.pyplot as plt
 
-from backend import train_model, analyze_account
-
+from backend import train_model, analyze_account, get_pca_data
 st.set_page_config(
     page_title="Savings Account Analyzer",
     page_icon="🏦",
