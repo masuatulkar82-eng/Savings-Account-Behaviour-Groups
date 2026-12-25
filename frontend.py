@@ -53,14 +53,14 @@ with col1:
     monthly_deposits = st.number_input(
         "Monthly Deposits",
         min_value=0,
-        max_value=20,
+        max_value=50,
         value=5
     )
 
     monthly_withdrawals = st.number_input(
         "Monthly Withdrawals",
         min_value=0,
-        max_value=20,
+        max_value=50,
         value=5
     )
 
@@ -75,7 +75,7 @@ with col2:
     atm_visits = st.number_input(
         "ATM Visits",
         min_value=0,
-        max_value=25,
+        max_value=50,
         value=2
     )
 
