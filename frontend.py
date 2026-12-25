@@ -3,30 +3,26 @@ import streamlit as st
 
 from backend import train_model, analyze_account
 
-# Page configuration
 st.set_page_config(
     page_title="Savings Account Analyzer",
     page_icon="🏦",
     layout="wide"
 )
 
-# Load Machine Learning model
 @st.cache_resource
 def load_model():
     return train_model()
 
 scaler, model, group_names, threshold = load_model()
 
-# Header
-st.title("🏦 Savings Account Behaviour Analyzer")
+st.title("Savings Account Behaviour Analyzer")
 st.write(
     "Analyze customer account behaviour and identify unusual patterns."
 )
 
 st.divider()
 
-# Project Overview
-st.subheader("📊 Project Overview")
+st.subheader(" Project Overview")
 
 col1, col2, col3 = st.columns(3)
 
@@ -41,11 +37,9 @@ with col3:
 
 st.divider()
 
-# Customer Account Details
-st.subheader("👤 Customer Account Details")
+st.subheader("Customer Account Details")
 st.caption("Enter the account usage details below.")
 
-# Input fields
 col1, col2 = st.columns(2)
 
 with col1:
@@ -59,14 +53,14 @@ with col1:
     monthly_deposits = st.number_input(
         "Monthly Deposits",
         min_value=0,
-        max_value=30,
+        max_value=20,
         value=5
     )
 
     monthly_withdrawals = st.number_input(
         "Monthly Withdrawals",
         min_value=0,
-        max_value=40,
+        max_value=20,
         value=5
     )
 
@@ -81,13 +75,12 @@ with col2:
     atm_visits = st.number_input(
         "ATM Visits",
         min_value=0,
-        max_value=15,
+        max_value=25,
         value=2
     )
 
 st.divider()
 
-# Analyse button
 if st.button("🔍 Analyse Account", use_container_width=True):
 
     values = [
@@ -108,7 +101,6 @@ if st.button("🔍 Analyse Account", use_container_width=True):
 
     st.divider()
 
-    # Analysis Result
     st.subheader("📋 Analysis Result")
 
     result1, result2 = st.columns(2)
