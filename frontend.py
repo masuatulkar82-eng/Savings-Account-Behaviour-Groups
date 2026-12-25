@@ -37,6 +37,20 @@ with col3:
 
 st.divider()
 
+st.subheader("Customer Groups (PCA Plot)")
+
+points, groups = get_pca_data(scaler, model)
+
+fig, ax = plt.subplots()
+ax.scatter(points[:, 0], points[:, 1], c=groups)
+ax.set_xlabel("PC1")
+ax.set_ylabel("PC2")
+st.pyplot(fig)
+
+st.caption("PCA reduces the 5 features to 2 so the groups can be seen on one chart.")
+
+st.divider()
+
 st.subheader("Customer Account Details")
 st.caption("Enter the account usage details below.")
 
@@ -101,7 +115,7 @@ if st.button("🔍 Analyse Account", use_container_width=True):
 
     st.divider()
 
-    st.subheader("📋 Analysis Result")
+    st.subheader("Analysis Result")
 
     result1, result2 = st.columns(2)
 
