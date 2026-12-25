@@ -4,6 +4,7 @@ import numpy as np
 
 from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA
 
 FEATURES = [
     "avg_balance",
