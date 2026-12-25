@@ -1,4 +1,3 @@
-
 import pandas as pd
 import numpy as np
 
@@ -13,6 +12,7 @@ FEATURES = [
     "upi_transactions",
     "atm_visits"
 ]
+
 
 def train_model():
 
@@ -62,6 +62,7 @@ def train_model():
 
     return scaler, model, group_names, threshold
 
+
 def analyze_account(values, scaler, model, group_names, threshold):
 
     account = pd.DataFrame([values], columns=FEATURES)
@@ -83,7 +84,8 @@ def analyze_account(values, scaler, model, group_names, threshold):
 
     return group, status
 
-def get_pca_data(scaler, model):
+
+def get_pca_data(scaler, model, threshold):
 
     df = pd.read_csv("project6b_customer_groups.csv")
 
@@ -94,4 +96,10 @@ def get_pca_data(scaler, model):
 
     groups = model.predict(X_scaled)
 
-    return points, groups
+    distances = np.linalg.norm(
+        X_scaled - model.cluster_centers_[groups],
+        axis=1
+    )
+    unusual = distances > threshold
+
+    return points, groups, unusual
